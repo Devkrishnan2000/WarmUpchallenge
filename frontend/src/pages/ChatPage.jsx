@@ -16,7 +16,7 @@ function createMessage(text, sender, risk = null) {
 export default function ChatPage() {
   const [messages, setMessages] = useState([
     createMessage(
-      "Welcome to Recovery Assistant. Send a message to connect with the backend.",
+      "Welcome to RecuvaHealth. Send a message to connect with the a friend",
       "assistant",
     ),
   ]);
@@ -85,7 +85,7 @@ export default function ChatPage() {
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-6">
         <header className="mb-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-5 shadow-lg backdrop-blur">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-100">
-            Recovery Assistant
+            RecuvaHealth
           </p>
           <h1 className="mt-2 text-2xl font-bold text-white">AI Chat</h1>
           <p className="mt-1 text-sm text-slate-400">

@@ -3,6 +3,7 @@ import { sendChatMessage } from "../api/chat";
 import ChatInput from "../components/chat/ChatInput";
 import MessageBubble from "../components/chat/MessageBubble";
 import EmergencyBanner from "../components/emergency/EmergencyBanner";
+import EmergencyButton from "../components/EmergencyButton";
 
 function createMessage(text, sender, risk = null) {
   return {
@@ -24,7 +25,12 @@ export default function ChatPage() {
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState(null);
   const [activeEmergencyRisk, setActiveEmergencyRisk] = useState(null);
+  const [showEmergencyHelpPrompt, setShowEmergencyHelpPrompt] = useState(false);
+  const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
   const messagesEndRef = useRef(null);
+
+  const lastUserMessage =
+    [...messages].reverse().find((m) => m.sender === "user")?.text || "";
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -48,12 +54,19 @@ export default function ChatPage() {
         createMessage(data.reply, "assistant", data.risk),
       ]);
 
-      // Trigger full-width Emergency Banner if EMERGENCY risk is detected
+      const riskLevel = (data.risk?.risk || data.risk?.risk_level || "").toUpperCase();
+
+      // Trigger full-width Emergency Banner for EMERGENCY level
       if (
         data.risk?.emergency ||
-        (data.risk?.risk || data.risk?.risk_level || "").toUpperCase() === "EMERGENCY"
+        riskLevel === "EMERGENCY"
       ) {
         setActiveEmergencyRisk(data.risk);
+      }
+
+      // Automatically display "🚨 Emergency Assistance Available" prompt for HIGH or EMERGENCY risk
+      if (riskLevel === "HIGH" || riskLevel === "EMERGENCY" || data.risk?.emergency) {
+        setShowEmergencyHelpPrompt(true);
       }
     } catch (err) {
       const message =
@@ -75,11 +88,19 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-slate-950 text-slate-100">
+    <div className="relative flex min-h-screen w-full flex-col bg-slate-950 text-slate-100">
       {/* Full-Width Red Emergency Banner */}
       <EmergencyBanner
         risk={activeEmergencyRisk}
         onContinue={() => setActiveEmergencyRisk(null)}
+      />
+
+      {/* Floating Emergency Button Component */}
+      <EmergencyButton
+        lastUserMessage={lastUserMessage}
+        isOpen={isEmergencyModalOpen}
+        onClose={() => setIsEmergencyModalOpen(false)}
+        onOpen={() => setIsEmergencyModalOpen(true)}
       />
 
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-6">
@@ -92,6 +113,23 @@ export default function ChatPage() {
             AI Chat with Real-time Risk Detection & Crisis Intervention.
           </p>
         </header>
+
+        {/* Automatic Non-Interruptive Emergency Assistance Prompt for HIGH/EMERGENCY Risk */}
+        {showEmergencyHelpPrompt && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-800/80 bg-red-950/80 p-4 text-red-100 shadow-xl backdrop-blur">
+            <div className="flex items-center gap-2.5 font-bold text-white text-sm sm:text-base">
+              <span className="text-xl">🚨</span>
+              <span>Emergency Assistance Available</span>
+            </div>
+            <button
+              onClick={() => setIsEmergencyModalOpen(true)}
+              type="button"
+              className="rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white shadow-lg transition hover:bg-red-500 active:scale-95 sm:text-sm"
+            >
+              Open Emergency Help
+            </button>
+          </div>
+        )}
 
         <section className="flex min-h-[60vh] flex-1 flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/50 shadow-xl backdrop-blur">
           <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">

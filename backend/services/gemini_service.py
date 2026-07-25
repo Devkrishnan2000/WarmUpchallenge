@@ -8,8 +8,24 @@ SYSTEM_PROMPT = (
     "Do not provide medical diagnoses. Encourage professional help when appropriate."
 )
 
+EMERGENCY_SYSTEM_PROMPT = """You are an emergency recovery assistant. Generate a personalized emergency coping plan.
 
-def generate_reply(message: str) -> str:
+Requirements:
+- Calm and empathetic tone
+- Under 150 words
+- Never judge the user
+- Never encourage substance use
+- Do not mention you are an AI
+
+Include:
+1. Immediate calming step
+2. Grounding exercise
+3. Safe coping strategy
+4. Encourage contacting a trusted person
+5. If immediate danger exists, recommend contacting local emergency services."""
+
+
+def _generate_with_system_instruction(message: str, system_instruction: str, temperature: float = 0.7) -> str:
     from config import Config
 
     if not Config.GEMINI_API_KEY:
@@ -43,8 +59,8 @@ def generate_reply(message: str) -> str:
                     model=model_name,
                     contents=message.strip(),
                     config=types.GenerateContentConfig(
-                        system_instruction=SYSTEM_PROMPT,
-                        temperature=0.7,
+                        system_instruction=system_instruction,
+                        temperature=temperature,
                     ),
                 )
                 reply_text = getattr(response, "text", None) or ""
@@ -56,7 +72,7 @@ def generate_reply(message: str) -> str:
                 legacy_genai.configure(api_key=api_key)
                 model = legacy_genai.GenerativeModel(
                     model_name=model_name,
-                    system_instruction=SYSTEM_PROMPT,
+                    system_instruction=system_instruction,
                 )
                 response = model.generate_content(message.strip())
                 reply_text = getattr(response, "text", None) or ""
@@ -84,3 +100,11 @@ def generate_reply(message: str) -> str:
     raise GeminiServiceError(
         "Gemini returned an empty response. (Safety filters may have blocked output)."
     )
+
+
+def generate_reply(message: str) -> str:
+    return _generate_with_system_instruction(message, system_instruction=SYSTEM_PROMPT, temperature=0.7)
+
+
+def generate_emergency_plan(message: str) -> str:
+    return _generate_with_system_instruction(message, system_instruction=EMERGENCY_SYSTEM_PROMPT, temperature=0.5)

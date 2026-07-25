@@ -110,9 +110,6 @@ export default function EmergencyButton({
               <p className="text-base font-semibold text-white">
                 You are not alone.
               </p>
-              <p className="mt-1 text-sm text-slate-400">
-                Choose an option below.
-              </p>
             </div>
 
             {/* Primary Action Button */}
@@ -173,34 +170,7 @@ export default function EmergencyButton({
             )}
 
             {/* Additional Placeholder Emergency Action Buttons */}
-            <div className="mt-6 space-y-2.5 border-t border-slate-800 pt-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Emergency Resources
-              </p>
-              <button
-                type="button"
-                onClick={() => window.open("tel:988", "_self")}
-                className="w-full flex items-center justify-start gap-3 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-medium text-slate-200 hover:border-slate-600 hover:bg-slate-800 transition"
-              >
-                <span className="text-base">📞</span>
-                <span>Call Trusted Contact</span>
-              </button>
-              <button
-                type="button"
-                className="w-full flex items-center justify-start gap-3 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-medium text-slate-200 hover:border-slate-600 hover:bg-slate-800 transition"
-              >
-                <span className="text-base">🏥</span>
-                <span>Find Nearby Rehab Centers</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => window.open("tel:988", "_self")}
-                className="w-full flex items-center justify-start gap-3 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-xs font-medium text-slate-200 hover:border-slate-600 hover:bg-slate-800 transition"
-              >
-                <span className="text-base">☎</span>
-                <span>Emergency Helplines</span>
-              </button>
-            </div>
+
           </div>
         </div>
       )}

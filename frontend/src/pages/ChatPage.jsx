@@ -16,7 +16,7 @@ function createMessage(text, sender, risk = null) {
 export default function ChatPage() {
   const [messages, setMessages] = useState([
     createMessage(
-      "Welcome to RecuvaHealth. Send a message to connect with the a friend",
+      "You're not alone. Share what's on your mind, and let your AI recovery companion support you, one conversation at a time.",
       "assistant",
     ),
   ]);

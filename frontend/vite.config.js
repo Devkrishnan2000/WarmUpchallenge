@@ -10,9 +10,14 @@ export default defineConfig(({ mode }) => {
       host: true,
       port: 5173,
       strictPort: true,
+      allowedHosts: env.VITE_ALLOWED_HOSTS
+        ? env.VITE_ALLOWED_HOSTS.split(",").map((host) => host.trim())
+        : true,
+
       watch: {
         usePolling: true,
       },
+
       proxy: {
         "/api": {
           target:
